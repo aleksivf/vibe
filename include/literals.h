@@ -3,6 +3,8 @@
 #define MAX_LETTERS_COUNT 64
 #define MIN_YEAR 1000
 #define MAX_YEAR 9999
+#define YEAR_LENGTH 4
+#define MIN_TABLE_AREA 0.01
 #define ENDL "\n"
 #define START_CAPACITY 8
 #define GROWTH_FACTOR 2
@@ -45,3 +47,22 @@
 #define PATIENCE_NAME "patience"
 #define NUMERAL_SYSTEM_BASE 10
 #define VALUE_SEPARATOR '='
+
+#define LINE_SIZE 1024
+#define FILE_NAME_SIZE 1024
+#define CSV_SEPARATOR ','
+#define QUOTE '"'
+#define LINE_ENDS "\r\n"
+#define CSV_HEADER "developer,district,type,year,lift,chute,flats,floors,area"
+#define CSV_FORMAT ",%d,%d,%d,%d,%d,%d,%.2f" ENDL
+#define MAX_TABLE_AREA 9999999.99
+#define NAME_WIDTH 22
+#define TABLE_HEADER "Developer              District               " \
+  "Type       Year Lift  Chute      Flats     Floors       Area" ENDL
+#define TABLE_FORMAT " %-10s %4d %-5s %-5s %10d %10d %10.2f" ENDL
+#define HOUSE_TYPES "Panel", "Brick", "Monolith"
+#define YES "YES"
+#define NO "NO"
+#define SPACE ' '
+#define UTF8_MASK 0xC0
+#define UTF8_CONTINUATION 0x80
