@@ -21,3 +21,27 @@
 #define MIN_AREA 2500
 #define MAX_AREA 12000
 #define AREA_DIVISOR 100.0
+
+#define GENERATE_FLAG "-g"
+#define GENERATE_LONG "--generate"
+#define SORT_FLAG "-s"
+#define SORT_LONG "--sort"
+#define PRINT_FLAG "-P"
+#define PRINT_LONG "--print"
+#define INPUT_FLAG "-i"
+#define INPUT_LONG "--in"
+#define OUTPUT_FLAG "-o"
+#define OUTPUT_LONG "--out"
+#define ORDER_FLAG "-t"
+#define ORDER_LONG "--type"
+#define ALGORITHM_FLAG "-a"
+#define ALGORITHM_LONG "--algorithm"
+#define ASCENDING "asc"
+#define DESCENDING "desc"
+#define ASCENDING_SHORT "A"
+#define DESCENDING_SHORT "D"
+#define GNOME_NAME "gnome"
+#define QUICK_NAME "quick"
+#define PATIENCE_NAME "patience"
+#define NUMERAL_SYSTEM_BASE 10
+#define VALUE_SEPARATOR '='
