@@ -66,3 +66,14 @@
 #define SPACE ' '
 #define UTF8_MASK 0xC0
 #define UTF8_CONTINUATION 0x80
+
+#define READ_MODE "r"
+#define WRITE_MODE "w"
+#define USAGE "lab3 -g N [-o output.csv]" ENDL \
+  "lab3 -s [-a gnome|quick|patience] [-t A|D] [-i input.csv] [-o output.csv]" ENDL \
+  "lab3 -P [-i input.csv] [-o output.txt]" ENDL
+#define ERROR_FILE_NAME "Не удалось прочитать имя файла." ENDL
+#define ERROR_INPUT_FILE "Не удалось открыть входной файл." ENDL
+#define ERROR_INPUT "Ошибка чтения CSV. Проверьте поля и формат данных." ENDL
+#define ERROR_OUTPUT "Не удалось записать результат." ENDL
+#define ERROR_MEMORY "Не удалось выделить память." ENDL
