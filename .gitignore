@@ -1,0 +1,7 @@
+*.exe
+*.o
+/lab3
+/test_lab
+/benchmark_lab
+/.vscode/
+/.clangd
