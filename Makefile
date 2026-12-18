@@ -1,4 +1,5 @@
 CC = gcc
+PYTHON = python
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude
 SRC = src/structure.c src/deque.c src/sort.c src/patience.c \
       src/arguments.c src/input.c src/output.c
@@ -22,7 +23,10 @@ test_lab$(EXE): tests/test.c $(SRC) $(HEADERS)
 test: test_lab$(EXE)
 	./test_lab$(EXE)
 
+check: all test
+	$(PYTHON) tests/commands.py
+
 clean:
 	$(REMOVE) lab3$(EXE) test_lab$(EXE)
 
-.PHONY: all clean test
+.PHONY: all clean test check
