@@ -1,7 +1,6 @@
 *.exe
 *.o
-/lab3
-/test_lab
-/benchmark_lab
+/bin/
+/build/
 /.vscode/
 /.clangd

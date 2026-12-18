@@ -44,7 +44,6 @@
 #define DESCENDING_SHORT "D"
 #define GNOME_NAME "gnome"
 #define QUICK_NAME "quick"
-#define PATIENCE_NAME "patience"
 #define NUMERAL_SYSTEM_BASE 10
 #define VALUE_SEPARATOR '='
 
@@ -70,7 +69,7 @@
 #define READ_MODE "r"
 #define WRITE_MODE "w"
 #define USAGE "lab3 -g N [-o output.csv]" ENDL \
-  "lab3 -s [-a gnome|quick|patience] [-t A|D] [-i input.csv] [-o output.csv]" ENDL \
+  "lab3 -s [-a gnome|quick] [-t A|D] [-i input.csv] [-o output.csv]" ENDL \
   "lab3 -P [-i input.csv] [-o output.txt]" ENDL
 #define ERROR_FILE_NAME "Не удалось прочитать имя файла." ENDL
 #define ERROR_INPUT_FILE "Не удалось открыть входной файл." ENDL

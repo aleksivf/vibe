@@ -1,38 +1,46 @@
 CC = gcc
 PYTHON = python
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude
-SRC = src/structure.c src/deque.c src/sort.c src/patience.c \
-      src/arguments.c src/input.c src/output.c
+OBJ = build/structure.o build/deque.o build/sort.o build/arguments.o \
+      build/input.o build/output.o
+vpath %.c src tests benchmark
 HEADERS = $(wildcard include/*.h)
 
 ifeq ($(OS),Windows_NT)
   EXE = .exe
-  REMOVE = cmd /c del /q
+  REMOVE = cmd /c rmdir /s /q
 else
-  REMOVE = rm -f
+  REMOVE = rm -rf
 endif
 
-all: lab3$(EXE)
+all: bin/lab3$(EXE)
 
-lab3$(EXE): src/main.c $(SRC) $(HEADERS)
-	$(CC) $(CFLAGS) src/main.c $(SRC) -o $@
+build bin:
+	mkdir $@
 
-test_lab$(EXE): tests/test.c $(SRC) $(HEADERS)
-	$(CC) $(CFLAGS) tests/test.c $(SRC) -o $@
+build/%.o: %.c $(HEADERS) | build
+	$(CC) $(CFLAGS) -c $< -o $@
 
-test: test_lab$(EXE)
-	./test_lab$(EXE)
+bin/lab3$(EXE): build/main.o $(OBJ) | bin
+	$(CC) $^ -o $@
+
+bin/test_lab$(EXE): build/test.o $(OBJ) | bin
+	$(CC) $^ -o $@
+
+test: bin/test_lab$(EXE)
+	./bin/test_lab$(EXE)
 
 check: all test
 	$(PYTHON) tests/commands.py
 
-benchmark_lab$(EXE): benchmark/benchmark.c $(SRC) $(HEADERS)
-	$(CC) $(CFLAGS) benchmark/benchmark.c $(SRC) -o $@
+bin/benchmark_lab$(EXE): build/benchmark.o $(OBJ) | bin
+	$(CC) $^ -o $@
 
-bench: benchmark_lab$(EXE)
-	./benchmark_lab$(EXE)
+bench: bin/benchmark_lab$(EXE)
+	./bin/benchmark_lab$(EXE)
 
 clean:
-	$(REMOVE) lab3$(EXE) test_lab$(EXE) benchmark_lab$(EXE)
+	$(if $(wildcard build),$(REMOVE) build)
+	$(if $(wildcard bin),$(REMOVE) bin)
 
 .PHONY: all clean test check bench

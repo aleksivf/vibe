@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 typedef enum { NO_MODE, GENERATE, SORT, PRINT } Mode;
-typedef enum { GNOME, QUICK, PATIENCE } Algorithm;
+typedef enum { GNOME, QUICK } Algorithm;
 
 typedef struct {
   Mode mode;

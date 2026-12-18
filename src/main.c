@@ -52,22 +52,16 @@ static bool output_data(const Deque *deque, Arguments arguments) {
   return fclose(output) == 0 && success;
 }
 
-static bool sort_data(Deque *deque, Arguments arguments) {
+static void sort_data(Deque *deque, Arguments arguments) {
   Comparator compare = compare_year_asc;
   if (arguments.descending) {
     compare = compare_year_desc;
   }
-  switch (arguments.algorithm) {
-    case GNOME:
-      gnome_sort(deque, compare);
-      break;
-    case QUICK:
-      quick_sort(deque, compare);
-      break;
-    case PATIENCE:
-      return patience_sort(deque, compare);
+  if (arguments.algorithm == QUICK) {
+    quick_sort(deque, compare);
+  } else {
+    gnome_sort(deque, compare);
   }
-  return true;
 }
 
 int main(int argc, char *argv[]) {
@@ -93,9 +87,8 @@ int main(int argc, char *argv[]) {
     success = input_data(&deque, arguments);
   }
 
-  if (success && arguments.mode == SORT && !sort_data(&deque, arguments)) {
-    fputs(ERROR_MEMORY, stderr);
-    success = false;
+  if (success && arguments.mode == SORT) {
+    sort_data(&deque, arguments);
   }
   if (success && !output_data(&deque, arguments)) {
     fputs(ERROR_OUTPUT, stderr);

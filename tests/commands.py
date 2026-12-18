@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-program = root / ("lab3.exe" if os.name == "nt" else "lab3")
+program = root / "bin" / ("lab3.exe" if os.name == "nt" else "lab3")
 checks = 0
 
 
@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert run("-g", "0") == ""
     assert run("-s", data="") == ""
 
-    for algorithm in ("gnome", "quick", "patience"):
+    for algorithm in ("gnome", "quick"):
         for order in ("A", "D"):
             run("-s", "-a", algorithm, "-t", order, "-i", source, "-o", target)
             result = target.read_text().splitlines()

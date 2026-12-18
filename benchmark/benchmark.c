@@ -31,7 +31,7 @@ static double seconds(void) {
 
 static bool measure(FILE *file, const House array[], int size, int trial,
                     Algorithm algorithm) {
-  const char *names[] = {GNOME_NAME, QUICK_NAME, PATIENCE_NAME};
+  const char *names[] = {GNOME_NAME, QUICK_NAME};
   Deque deque;
   init_deque(&deque);
   if (!array_to_deque(&deque, array, size)) {
@@ -46,9 +46,6 @@ static bool measure(FILE *file, const House array[], int size, int trial,
       break;
     case QUICK:
       quick_sort(&deque, compare_year_asc);
-      break;
-    case PATIENCE:
-      success = patience_sort(&deque, compare_year_asc);
       break;
   }
   double time_ms = (seconds() - start) * MILLISECONDS;
@@ -78,7 +75,7 @@ int main(void) {
       for (int i = 0; i < size; ++i) {
         array[i] = generate_house();
       }
-      for (int method = GNOME; method <= PATIENCE && success; ++method) {
+      for (int method = GNOME; method <= QUICK && success; ++method) {
         success = measure(file, array, size, trial, method);
       }
     }

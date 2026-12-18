@@ -74,8 +74,6 @@ bool read_arguments(int argc, char *argv[], Arguments *arguments) {
       algorithm_set = true;
       if (!strcmp(value, QUICK_NAME)) {
         result.algorithm = QUICK;
-      } else if (!strcmp(value, PATIENCE_NAME)) {
-        result.algorithm = PATIENCE;
       } else if (strcmp(value, GNOME_NAME)) {
         return false;
       }

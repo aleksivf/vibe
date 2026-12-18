@@ -87,11 +87,10 @@ static int compare_flats(const House *a, const House *b) {
 static void check_sort(House array[], size_t size, Comparator compare) {
   Deque deque;
   init_deque(&deque);
-  for (int algorithm = GNOME; algorithm <= PATIENCE; ++algorithm) {
+  for (int algorithm = GNOME; algorithm <= QUICK; ++algorithm) {
     assert(array_to_deque(&deque, array, size));
     if (algorithm == GNOME) gnome_sort(&deque, compare);
     if (algorithm == QUICK) quick_sort(&deque, compare);
-    if (algorithm == PATIENCE) assert(patience_sort(&deque, compare));
     assert(get_size(&deque) == size);
     bool found[HOUSE_COUNT] = {false};
     for (size_t i = 0; i < size; ++i) {
