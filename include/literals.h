@@ -4,6 +4,8 @@
 #define MIN_YEAR 1000
 #define MAX_YEAR 9999
 #define ENDL "\n"
+#define START_CAPACITY 8
+#define GROWTH_FACTOR 2
 
 #define DEVELOPER_NAMES "PIK", "LSR", "A101", "Donstroy", "MR Group"
 #define DISTRICT_NAMES "Mitino", "Arbat", "Sokol", "Ramenki", "Yasenevo"
