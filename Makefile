@@ -16,7 +16,13 @@ all: lab3$(EXE)
 lab3$(EXE): src/main.c $(SRC) $(HEADERS)
 	$(CC) $(CFLAGS) src/main.c $(SRC) -o $@
 
-clean:
-	$(REMOVE) lab3$(EXE)
+test_lab$(EXE): tests/test.c $(SRC) $(HEADERS)
+	$(CC) $(CFLAGS) tests/test.c $(SRC) -o $@
 
-.PHONY: all clean
+test: test_lab$(EXE)
+	./test_lab$(EXE)
+
+clean:
+	$(REMOVE) lab3$(EXE) test_lab$(EXE)
+
+.PHONY: all clean test
