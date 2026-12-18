@@ -13,15 +13,16 @@ with (folder / "results.csv").open() as file:
         size = int(row["size"])
         data.setdefault(method, {}).setdefault(size, []).append(float(row["ms"]))
 
-names = {"gnome": "Гномья", "quick": "Быстрая", "patience": "Терпеливая"}
-figure, axes = plt.subplots(1, 3, figsize=(15, 5), layout="constrained")
-figure.suptitle("Сортировка домов по году постройки · 12 повторов на точку")
+names = {"gnome": "Гномья", "quick": "QuickSort"}
+figure, ax = plt.subplots(figsize=(10, 6), layout="constrained")
+colors = {"gnome": "#bd4216", "quick": "#0064ba"}
+last = {}
 
 with (folder / "summary.csv").open("w", newline="") as file:
     table = csv.writer(file)
     table.writerow(["algorithm", "size", "mean_ms", "standard_error_ms",
                     "fitted_ms", "absolute_error_ms", "relative_error_percent"])
-    for ax, method in zip(axes, names):
+    for method in names:
         sizes = sorted(data[method])
         means = []
         errors = []
@@ -45,15 +46,24 @@ with (folder / "summary.csv").open("w", newline="") as file:
             table.writerow([method, n, mean, error, fit, diff, differences[-1]])
 
         model = "a·n²" if method == "gnome" else "a·n·log₂(n)"
-        ax.errorbar(sizes, means, yerr=errors, fmt="o", capsize=4,
-                    label="Среднее ± станд. ошибка")
-        ax.plot(sizes, fitted, label=model)
-        ax.set_title(f"{names[method]} · MAPE {statistics.mean(differences):.2f}%")
-        ax.set_xlabel("Количество домов")
-        ax.set_ylabel("Время, мс")
-        ax.grid(alpha=0.3)
-        ax.legend()
+        color = colors[method]
+        last[method] = means[-1]
+        ax.errorbar(sizes, means, yerr=errors, fmt="o-", color=color,
+                    capsize=4, label=names[method])
+        ax.plot(sizes, fitted, "--", color=color, alpha=0.7, label=model)
+        ax.annotate(f"{means[-1]:.2f} мс", (sizes[-1], means[-1]),
+                    xytext=(12, 2), textcoords="offset points", color=color,
+                    weight="bold")
         print(method, "a =", f"{a:.6g}", "MAPE =", round(statistics.mean(differences), 2),
               "last mean, SE:", round(means[-1], 5), round(errors[-1], 5))
 
+ratio = last["gnome"] / last["quick"]
+ax.set_title(f"При {sizes[-1]} домах QuickSort быстрее в {ratio:.1f} раза\n"
+             "Точки — среднее за 12 повторов ± стандартная ошибка, пунктир — модели")
+ax.set_xlabel("Количество домов")
+ax.set_ylabel("Время сортировки, мс")
+ax.set_xlim(0, sizes[-1] * 1.15)
+ax.set_ylim(bottom=0)
+ax.grid(alpha=0.25)
+ax.legend(loc="upper left")
 figure.savefig(folder / "graph.png", dpi=150)
