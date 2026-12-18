@@ -18,3 +18,5 @@ typedef struct {
 } House;
 
 House generate_house(void);
+int compare_year_asc(const House *first, const House *second);
+int compare_year_desc(const House *first, const House *second);

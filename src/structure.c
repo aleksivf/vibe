@@ -27,3 +27,17 @@ House generate_house(void) {
   house.average_area = random_number(MIN_AREA, MAX_AREA) / AREA_DIVISOR;
   return house;
 }
+
+int compare_year_asc(const House *first, const House *second) {
+  if (first->year < second->year) {
+    return -1;
+  }
+  if (first->year > second->year) {
+    return 1;
+  }
+  return 0;
+}
+
+int compare_year_desc(const House *first, const House *second) {
+  return compare_year_asc(second, first);
+}
