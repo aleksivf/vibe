@@ -18,13 +18,16 @@ size_t get_size(const Deque *deque) {
   return deque->size;
 }
 
+static size_t position(const Deque *deque, size_t index) {
+  // После последней ячейки массива снова идёт нулевая.
+  return (deque->start + index) % deque->capacity;
+}
+
 House *get_house(const Deque *deque, size_t index) {
   if (index >= deque->size) {
     return NULL;
   }
-  // После последней ячейки массива снова идёт нулевая.
-  size_t position = (deque->start + index) % deque->capacity;
-  return &deque->houses_array[position];
+  return &deque->houses_array[position(deque, index)];
 }
 
 House *first_house(const Deque *deque) {
@@ -74,7 +77,7 @@ static bool make_place(Deque *deque) {
     return false;
   }
   for (size_t i = 0; i < deque->size; ++i) {
-    array[i] = *get_house(deque, i);
+    array[i] = deque->houses_array[position(deque, i)];
   }
   free(deque->houses_array);
   deque->houses_array = array;
@@ -87,8 +90,8 @@ bool push_back(Deque *deque, House house) {
   if (!make_place(deque)) {
     return false;
   }
+  deque->houses_array[position(deque, deque->size)] = house;
   ++deque->size;
-  *last_house(deque) = house;
   return true;
 }
 
@@ -101,7 +104,7 @@ bool push_front(Deque *deque, House house) {
   }
   --deque->start;
   ++deque->size;
-  *first_house(deque) = house;
+  deque->houses_array[deque->start] = house;
   return true;
 }
 
@@ -136,9 +139,9 @@ bool insert_house(Deque *deque, size_t index, House house) {
     return false;
   }
   for (size_t i = deque->size - 1; i > index; --i) {
-    *get_house(deque, i) = *get_house(deque, i - 1);
+    deque->houses_array[position(deque, i)] = deque->houses_array[position(deque, i - 1)];
   }
-  *get_house(deque, index) = house;
+  deque->houses_array[position(deque, index)] = house;
   return true;
 }
 
@@ -150,7 +153,7 @@ bool remove_house(Deque *deque, size_t index) {
     return pop_front(deque);
   }
   for (size_t i = index; i + 1 < deque->size; ++i) {
-    *get_house(deque, i) = *get_house(deque, i + 1);
+    deque->houses_array[position(deque, i)] = deque->houses_array[position(deque, i + 1)];
   }
   return pop_back(deque);
 }
