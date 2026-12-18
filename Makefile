@@ -26,7 +26,13 @@ test: test_lab$(EXE)
 check: all test
 	$(PYTHON) tests/commands.py
 
-clean:
-	$(REMOVE) lab3$(EXE) test_lab$(EXE)
+benchmark_lab$(EXE): benchmark/benchmark.c $(SRC) $(HEADERS)
+	$(CC) $(CFLAGS) benchmark/benchmark.c $(SRC) -o $@
 
-.PHONY: all clean test check
+bench: benchmark_lab$(EXE)
+	./benchmark_lab$(EXE)
+
+clean:
+	$(REMOVE) lab3$(EXE) test_lab$(EXE) benchmark_lab$(EXE)
+
+.PHONY: all clean test check bench
