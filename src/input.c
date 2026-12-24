@@ -1,5 +1,4 @@
 #include "io.h"
-#include <errno.h>
 #include <limits.h>
 #include <math.h>
 #include <stdlib.h>
@@ -87,9 +86,8 @@ static bool read_house(char line[], House *house) {
   if (!text) return false;
 
   char *end;
-  errno = 0;
   double area = strtod(text, &end);
-  if (errno || text == end || *end || !isfinite(area) ||
+  if (text == end || *end || !isfinite(area) ||
       area < MIN_TABLE_AREA || area > MAX_TABLE_AREA) {
     return false;
   }
