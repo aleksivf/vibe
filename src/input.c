@@ -38,14 +38,32 @@ static char *read_name(char *text, char name[]) {
 }
 
 static char *read_number(char *text, int *number, int min, int max) {
-  char *end;
-  errno = 0;
-  long value = strtol(text, &end, NUMERAL_SYSTEM_BASE);
-  if (errno || end == text || *end != CSV_SEPARATOR || value < min || value > max) {
+  int value = 0;
+
+  if (*text == CSV_SEPARATOR) {
     return NULL;
   }
-  *number = (int)value;
-  return end + 1;
+
+  while (*text && *text != CSV_SEPARATOR) {
+    if (*text < '0' || *text > '9') {
+      return NULL;
+    }
+
+    int digit = *text - '0';
+    if (value > (INT_MAX - digit) / NUMERAL_SYSTEM_BASE) {
+      return NULL;
+    }
+
+    value = value * NUMERAL_SYSTEM_BASE + digit;
+    ++text;
+  }
+
+  if (*text != CSV_SEPARATOR || value < min || value > max) {
+    return NULL;
+  }
+
+  *number = value;
+  return text + 1;
 }
 
 static bool read_house(char line[], House *house) {
