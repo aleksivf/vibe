@@ -1,5 +1,4 @@
 CC = gcc
-PYTHON = python
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude
 OBJ = build/structure.o build/deque.o build/sort.o build/arguments.o \
       build/input.o build/output.o
@@ -13,7 +12,10 @@ else
   REMOVE = rm -rf
 endif
 
-all: bin/lab3$(EXE)
+TESTS = test_house test_generator test_deque test_cli test_sort test_io test_commands
+TEST_BINS = $(addprefix bin/,$(addsuffix $(EXE),$(TESTS)))
+
+all: bin/lab3$(EXE) $(TEST_BINS) bin/benchmark_lab$(EXE)
 
 build bin:
 	mkdir $@
@@ -24,14 +26,17 @@ build/%.o: %.c $(HEADERS) | build
 bin/lab3$(EXE): build/main.o $(OBJ) | bin
 	$(CC) $^ -o $@
 
-bin/test_lab$(EXE): build/test.o $(OBJ) | bin
+$(TEST_BINS): bin/%$(EXE): build/%.o $(OBJ) | bin
 	$(CC) $^ -o $@
 
-test: bin/test_lab$(EXE)
-	./bin/test_lab$(EXE)
+$(TESTS): %: bin/%$(EXE)
+	./bin/$@$(EXE)
 
-check: all test
-	$(PYTHON) tests/commands.py
+test_commands: bin/lab3$(EXE)
+
+test: $(TESTS)
+
+check: test
 
 bin/benchmark_lab$(EXE): build/benchmark.o $(OBJ) | bin
 	$(CC) $^ -o $@
@@ -43,4 +48,4 @@ clean:
 	$(if $(wildcard build),$(REMOVE) build)
 	$(if $(wildcard bin),$(REMOVE) bin)
 
-.PHONY: all clean test check bench
+.PHONY: all clean test check bench $(TESTS)

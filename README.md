@@ -51,7 +51,9 @@ PIK,Mitino,0,2014,1,0,120,10,52.35
 
 ## Проверки и эксперимент
 
-`make test` запускает модульные тесты на C. `make check` дополнительно проверяет команды через Python 3. Для Linux можно указать `make check PYTHON=python3`. `make clean` удаляет исполняемые файлы.
+`make` собирает программу, тесты и программу замеров. `make test` или `make check` запускает все проверки на C. Каждый файл из `tests/` содержит свой `main`, проверки через `assert` и собирается в отдельную программу в `bin/`.
+
+Отдельный запуск: `make test_house`, `make test_generator`, `make test_deque`, `make test_cli`, `make test_sort`, `make test_io` или `make test_commands`. Последний проверяет готовую программу с файлами и перенаправлением потоков из корня проекта. `make clean` удаляет `build/` и `bin/`.
 
 `make bench` перезаписывает `benchmark/results.csv`. Для обновления графика и сводной таблицы запустить `python benchmark/graph.py` с установленным `matplotlib`. Для работы программы и модульных тестов Python не нужен.
 
