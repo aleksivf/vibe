@@ -100,22 +100,38 @@ static bool read_house(char line[], House *house) {
 
 bool read_csv(FILE *input, Deque *deque) {
   char line[LINE_SIZE];
+  int length = 0;
   bool first = true;
-  while (fgets(line, sizeof(line), input)) {
-    if (!strchr(line, '\n') && !feof(input)) {
-      return false;
+  int symbol = 0;
+
+  while (symbol != EOF) {
+    symbol = fgetc(input);
+
+    if (symbol == '\r') continue;
+
+    if (symbol != '\n' && symbol != EOF) {
+      if (length == LINE_SIZE - 1) {
+        return false;
+      }
+      line[length++] = symbol;
+      continue;
     }
-    line[strcspn(line, LINE_ENDS)] = '\0';
-    if (!line[0]) continue;
+
+    if (!length) continue;
+
+    line[length] = '\0';
+    length = 0;
+
     if (first && !strcmp(line, CSV_HEADER)) {
       first = false;
       continue;
     }
+
     first = false;
     House house = {0};
     if (!read_house(line, &house) || !push_back(deque, house)) {
       return false;
     }
   }
-  return !ferror(input);
+  return true;
 }
