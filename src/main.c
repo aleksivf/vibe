@@ -1,18 +1,24 @@
 #include "header.h"
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 static bool input_data(Deque *deque, Arguments arguments) {
   FILE *input = stdin;
   char name[FILE_NAME_SIZE];
   if (arguments.mode == PRINT && !arguments.input_file) {
-    if (!fgets(name, sizeof(name), stdin) ||
-        (!strchr(name, '\n') && !feof(stdin))) {
+    if (!fgets(name, sizeof(name), stdin)) {
       fputs(ERROR_FILE_NAME, stderr);
       return false;
     }
-    name[strcspn(name, LINE_ENDS)] = '\0';
+    int length = 0;
+    while (name[length] && name[length] != '\n' && name[length] != '\r') {
+      ++length;
+    }
+    if (length == FILE_NAME_SIZE - 1) {
+      fputs(ERROR_FILE_NAME, stderr);
+      return false;
+    }
+    name[length] = '\0';
     arguments.input_file = name;
   }
   if (arguments.input_file) {
