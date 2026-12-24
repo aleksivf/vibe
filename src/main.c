@@ -53,7 +53,7 @@ static bool output_data(const Deque *deque, Arguments arguments) {
     success = write_csv(output, deque);
   }
   if (output == stdout) {
-    return fflush(output) == 0 && success;
+    return success;
   }
   return fclose(output) == 0 && success;
 }
