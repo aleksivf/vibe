@@ -43,7 +43,6 @@ bool read_arguments(int argc, char *argv[], Arguments *arguments) {
       continue;
     }
 
-    // Значение стоит либо за знаком '=', либо следующим аргументом.
     const char *value = strchr(arg, VALUE_SEPARATOR);
     if (value) {
       ++value;

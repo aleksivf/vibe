@@ -19,7 +19,6 @@ size_t get_size(const Deque *deque) {
 }
 
 static size_t position(const Deque *deque, size_t index) {
-  // После последней ячейки массива снова идёт нулевая.
   return (deque->start + index) % deque->capacity;
 }
 
@@ -112,7 +111,7 @@ bool pop_front(Deque *deque) {
   if (!deque->size) {
     return false;
   }
-  deque->start = (deque->start + 1) % deque->capacity;
+  deque->start = position(deque, 1);
   --deque->size;
   return true;
 }
