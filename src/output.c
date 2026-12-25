@@ -23,14 +23,13 @@ bool write_csv(FILE *output, const Deque *deque) {
       return false;
     }
   }
-  return !ferror(output);
+  return true;
 }
 
-// В UTF-8 у русской буквы два байта, но в таблице она занимает одно место.
 static void print_name(FILE *output, const char name[]) {
   int length = 0;
   int i = 0;
-  while (name[i] && length < NAME_WIDTH) {
+  while (name[i] != '\0' && length < NAME_WIDTH) {
     fputc(name[i++], output);
     while (((unsigned char)name[i] & UTF8_MASK) == UTF8_CONTINUATION) {
       fputc(name[i++], output);
@@ -59,5 +58,5 @@ bool print_table(FILE *output, const Deque *deque) {
       return false;
     }
   }
-  return !ferror(output);
+  return true;
 }

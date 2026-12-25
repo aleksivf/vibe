@@ -4,14 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Кавычки внутри названия в CSV записываются дважды.
 static char *read_name(char *text, char name[]) {
-  bool quoted = *text == QUOTE;
+  bool quoted = text[0] == QUOTE;
   if (quoted) {
     ++text;
   }
   int length = 0;
-  while (*text) {
+  while (text[length] != '\0') {
     if (*text == QUOTE) {
       if (!quoted) {
         return NULL;

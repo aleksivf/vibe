@@ -45,7 +45,7 @@ with (folder / "summary.csv").open("w", newline="") as file:
             differences.append(100 * diff / mean)
             table.writerow([method, n, mean, error, fit, diff, differences[-1]])
 
-        model = "a·n²" if method == "gnome" else "a·n·log₂(n)"
+        model = "a·n^2" if method == "gnome" else "a·n·log(n)"
         color = colors[method]
         last[method] = means[-1]
         ax.errorbar(sizes, means, yerr=errors, fmt="o-", color=color,

@@ -5,7 +5,7 @@
 
 static bool read_count(const char *text, size_t *count) {
   size_t number = 0;
-  for (size_t i = 0; text[i]; ++i) {
+  for (size_t i = 0; text[i] != '\0'; ++i) {
     if (text[i] < '0' || text[i] > '9') {
       return false;
     }
@@ -23,7 +23,7 @@ static bool is_flag(const char *arg, const char *short_name, const char *long_na
   size_t length = strlen(long_name);
   return !strcmp(arg, short_name) ||
          (!strncmp(arg, long_name, length) &&
-          (!arg[length] || arg[length] == VALUE_SEPARATOR));
+          (arg[length] == '\0' || arg[length] == VALUE_SEPARATOR));
 }
 
 bool read_arguments(int argc, char *argv[], Arguments *arguments) {
