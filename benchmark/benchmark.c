@@ -1,9 +1,6 @@
 #include "header.h"
 #include <stdlib.h>
 #include <time.h>
-#ifdef _WIN32
-#include <windows.h>
-#endif
 
 #define MIN_SIZE 250
 #define MAX_SIZE 3000
@@ -17,16 +14,11 @@
 #define RESULTS_FORMAT "%d,%d,%s,%.7f" ENDL
 
 static double seconds(void) {
-#ifdef _WIN32
-  LARGE_INTEGER counter, frequency;
-  QueryPerformanceFrequency(&frequency);
-  QueryPerformanceCounter(&counter);
-  return (double)counter.QuadPart / frequency.QuadPart;
-#else
   struct timespec now;
-  timespec_get(&now, TIME_UTC);
+  if (!timespec_get(&now, TIME_UTC)) {
+    return -1.0;
+  }
   return now.tv_sec + now.tv_nsec / NANOSECONDS;
-#endif
 }
 
 static bool measure(FILE *file, const House array[], int size, int trial,
@@ -48,7 +40,12 @@ static bool measure(FILE *file, const House array[], int size, int trial,
       quick_sort(&deque, compare_year_asc);
       break;
   }
-  double time_ms = (seconds() - start) * MILLISECONDS;
+  double end = seconds();
+  if (start < 0 || end < start) {
+    clear_deque(&deque);
+    return false;
+  }
+  double time_ms = (end - start) * MILLISECONDS;
 
   for (int i = 1; i < size; ++i) {
     if (compare_year_asc(get_house(&deque, i - 1), get_house(&deque, i)) > 0) {
