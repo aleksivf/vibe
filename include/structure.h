@@ -18,5 +18,22 @@ typedef struct {
 } House;
 
 House generate_house(void);
+int compare_developer_asc(const House *first, const House *second);
+int compare_district_asc(const House *first, const House *second);
+int compare_type_asc(const House *first, const House *second);
 int compare_year_asc(const House *first, const House *second);
+int compare_lift_asc(const House *first, const House *second);
+int compare_chute_asc(const House *first, const House *second);
+int compare_flats_count_asc(const House *first, const House *second);
+int compare_floors_count_asc(const House *first, const House *second);
+int compare_average_area_asc(const House *first, const House *second);
+
+int compare_developer_desc(const House *first, const House *second);
+int compare_district_desc(const House *first, const House *second);
+int compare_type_desc(const House *first, const House *second);
 int compare_year_desc(const House *first, const House *second);
+int compare_lift_desc(const House *first, const House *second);
+int compare_chute_desc(const House *first, const House *second);
+int compare_flats_count_desc(const House *first, const House *second);
+int compare_floors_count_desc(const House *first, const House *second);
+int compare_average_area_desc(const House *first, const House *second);

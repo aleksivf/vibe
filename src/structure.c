@@ -7,8 +7,8 @@ static int range_random(int min, int max) {
 }
 
 House generate_house(void) {
-  static const char developers[][MAX_LETTERS_COUNT] = {DEVELOPER_NAMES};
-  static const char districts[][MAX_LETTERS_COUNT] = {DISTRICT_NAMES};
+  const char developers[][MAX_LETTERS_COUNT] = {DEVELOPER_NAMES};
+  const char districts[][MAX_LETTERS_COUNT] = {DISTRICT_NAMES};
   int developers_count = sizeof(developers) / sizeof(developers[0]);
   int districts_count = sizeof(districts) / sizeof(districts[0]);
   House house = {0};
