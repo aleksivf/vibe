@@ -77,29 +77,28 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  Deque deque;
-  init_deque(&deque);
+  Deque *deque = create_deque();
   bool success = true;
   if (arguments.mode == GENERATE) {
     srand((unsigned)time(NULL));
     for (size_t i = 0; i < arguments.houses_count; ++i) {
-      if (!push_back(&deque, generate_house())) {
+      if (!push_back(deque, generate_house())) {
         fputs(ERROR_MEMORY, stderr);
         success = false;
         break;
       }
     }
   } else {
-    success = input_data(&deque, arguments);
+    success = input_data(deque, arguments);
   }
 
   if (success && arguments.mode == SORT) {
-    sort_data(&deque, arguments);
+    sort_data(deque, arguments);
   }
-  if (success && !output_data(&deque, arguments)) {
+  if (success && !output_data(deque, arguments)) {
     fputs(ERROR_OUTPUT, stderr);
     success = false;
   }
-  clear_deque(&deque);
+  clear_deque(deque);
   return success ? EXIT_SUCCESS : EXIT_FAILURE;
 }

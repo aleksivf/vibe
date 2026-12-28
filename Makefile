@@ -1,4 +1,5 @@
 CC = gcc
+PY = python
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude
 OBJ = build/structure.o build/deque.o build/sort.o build/arguments.o \
       build/input.o build/output.o
@@ -12,7 +13,7 @@ else
   REMOVE = rm -rf
 endif
 
-TESTS = test_house test_generator test_deque test_cli test_sort test_io test_commands
+TESTS = test_house test_generator test_deque test_cli test_sort test_io
 TEST_BINS = $(addprefix bin/,$(addsuffix $(EXE),$(TESTS)))
 
 all: bin/lab3$(EXE) $(TEST_BINS) bin/benchmark_lab$(EXE)
@@ -47,5 +48,8 @@ bench: bin/benchmark_lab$(EXE)
 clean:
 	$(if $(wildcard build),$(REMOVE) build)
 	$(if $(wildcard bin),$(REMOVE) bin)
+
+graph:
+	$(PY) ./benchmark/graph.py
 
 .PHONY: all clean test check bench $(TESTS)

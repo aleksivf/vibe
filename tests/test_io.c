@@ -13,26 +13,26 @@ static FILE *create_file(const char *text) {
 }
 
 static void test_empty(void) {
-  Deque deque;
-  init_deque(&deque);
+  Deque *deque = create_deque();
+  init_deque(deque);
   FILE *file = create_file("");
-  assert(read_csv(file, &deque));
-  assert(get_size(&deque) == 0);
+  assert(read_csv(file, deque));
+  assert(get_size(deque) == 0);
   rewind(file);
-  assert(write_csv(file, &deque));
+  assert(write_csv(file, deque));
   rewind(file);
   assert(fgetc(file) == EOF);
   fclose(file);
-  clear_deque(&deque);
+  clear_deque(deque);
 }
 
 static void test_read_write(void) {
-  Deque deque;
-  init_deque(&deque);
+  Deque *deque = create_deque();
+  init_deque(deque);
   FILE *file = create_file(CSV_HEADER ENDL TEST_CSV);
-  assert(read_csv(file, &deque));
-  assert(get_size(&deque) == 1);
-  House *house = first_house(&deque);
+  assert(read_csv(file, deque));
+  assert(get_size(deque) == 1);
+  House *house = first_house(deque);
   assert(!strcmp(house->developer, "A, \"B\""));
   assert(!strcmp(house->district, "Sokol"));
   assert(house->type == BRICK && house->year == 2000);
@@ -43,13 +43,13 @@ static void test_read_write(void) {
 
   char line[LINE_SIZE];
   file = create_file("");
-  assert(write_csv(file, &deque));
+  assert(write_csv(file, deque));
   rewind(file);
   assert(fgets(line, sizeof(line), file));
   assert(!strcmp(line, TEST_CSV));
   assert(fgetc(file) == EOF);
   fclose(file);
-  clear_deque(&deque);
+  clear_deque(deque);
 }
 
 static void test_wrong_data(void) {
@@ -60,37 +60,37 @@ static void test_wrong_data(void) {
     "A,B,0,2000,1,0,999999999999,5,45", "A,B,0,2000,1,0,30,5,nan",
     "A,B,0,2000,1,0,30,5,-12", "\"\"A,B,0,2000,1,0,30,5,45"
   };
-  Deque deque;
-  init_deque(&deque);
+  Deque *deque = create_deque();
+  init_deque(deque);
   for (size_t i = 0; i < sizeof(wrong) / sizeof(wrong[0]); ++i) {
     FILE *file = create_file(wrong[i]);
-    assert(!read_csv(file, &deque));
-    assert(!get_size(&deque));
+    assert(!read_csv(file, deque));
+    assert(!get_size(deque));
     fclose(file);
   }
   FILE *file = create_file("");
   for (int i = 0; i < MAX_LETTERS_COUNT; ++i) fputc('a', file);
   fputs(",B,0,2000,1,0,30,5,45\n", file);
   rewind(file);
-  assert(!read_csv(file, &deque));
+  assert(!read_csv(file, deque));
   fclose(file);
   file = create_file("");
   for (int i = 0; i < LINE_SIZE * 2; ++i) fputc('a', file);
   rewind(file);
-  assert(!read_csv(file, &deque));
+  assert(!read_csv(file, deque));
   fclose(file);
-  clear_deque(&deque);
+  clear_deque(deque);
 }
 
 static void test_table(void) {
-  Deque deque;
-  init_deque(&deque);
+  Deque *deque = create_deque();
+  init_deque(deque);
   FILE *file = create_file(TEST_CSV "PIK,Sokol,0,2019,1,0,72,9,49.25");
-  assert(read_csv(file, &deque));
-  assert(get_size(&deque) == 2);
+  assert(read_csv(file, deque));
+  assert(get_size(deque) == 2);
   fclose(file);
   file = create_file("");
-  assert(print_table(file, &deque));
+  assert(print_table(file, deque));
   rewind(file);
   char line[LINE_SIZE];
   assert(fgets(line, sizeof(line), file) && !strcmp(line, TABLE_HEADER));
@@ -99,7 +99,7 @@ static void test_table(void) {
   assert(strstr(line, YES) && strstr(line, NO) && strstr(line, "53.20"));
   assert(fgets(line, sizeof(line), file) && strstr(line, "49.25"));
   fclose(file);
-  clear_deque(&deque);
+  clear_deque(deque);
 }
 
 int main(void) {

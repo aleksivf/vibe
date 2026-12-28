@@ -1,3 +1,4 @@
+#include "deque.h"
 #include "header.h"
 #include <stdlib.h>
 #include <time.h>
@@ -24,9 +25,9 @@ static double seconds(void) {
 static bool measure(FILE *file, const House array[], int size, int trial,
                     Algorithm algorithm) {
   const char *names[] = {GNOME_NAME, QUICK_NAME};
-  Deque deque;
-  init_deque(&deque);
-  if (!array_to_deque(&deque, array, size)) {
+  Deque *deque = create_deque();
+  init_deque(deque);
+  if (!array_to_deque(deque, array, size)) {
     return false;
   }
 
@@ -34,25 +35,25 @@ static bool measure(FILE *file, const House array[], int size, int trial,
   double start = seconds();
   switch (algorithm) {
     case GNOME:
-      gnome_sort(&deque, compare_year_asc);
+      gnome_sort(deque, compare_year_asc);
       break;
     case QUICK:
-      quick_sort(&deque, compare_year_asc);
+      quick_sort(deque, compare_year_asc);
       break;
   }
   double end = seconds();
   if (start < 0 || end < start) {
-    clear_deque(&deque);
+    clear_deque(deque);
     return false;
   }
   double time_ms = (end - start) * MILLISECONDS;
 
   for (int i = 1; i < size; ++i) {
-    if (compare_year_asc(get_house(&deque, i - 1), get_house(&deque, i)) > 0) {
+    if (compare_year_asc(get_house(deque, i - 1), get_house(deque, i)) > 0) {
       success = false;
     }
   }
-  clear_deque(&deque);
+  clear_deque(deque);
   return success && fprintf(file, RESULTS_FORMAT, size, trial,
                             names[algorithm], time_ms) > 0;
 }

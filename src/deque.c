@@ -2,126 +2,144 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+typedef struct Node {
+  struct Node *prev;
+  struct Node *next;
+  House house;
+} Node;
+
+typedef struct Deque {
+  Node *head;
+  Node *tail;
+  size_t size;
+} Deque;
+
+Deque *create_deque() {
+  Deque *deque = malloc(sizeof(Deque));
+  if (deque) init_deque(deque);
+  else return NULL;
+  return deque;
+}
+
 void init_deque(Deque *deque) {
-  deque->houses_array = NULL;
-  deque->start = 0;
+  deque->head = NULL;
+  deque->tail = NULL;
   deque->size = 0;
-  deque->capacity = 0;
 }
 
 void clear_deque(Deque *deque) {
-  free(deque->houses_array);
-  init_deque(deque);
+    if (!deque) return;
+    Node *cur = deque->head;
+    while (cur) {
+        Node *next = cur->next;
+        free(cur);
+        cur = next;
+    }
+    deque->head = NULL;
+    deque->tail = NULL;
+    deque->size = 0;
 }
 
 size_t get_size(const Deque *deque) {
   return deque->size;
 }
 
-static size_t position(const Deque *deque, size_t index) {
-  return (deque->start + index) % deque->capacity;
-}
-
-House *get_house(const Deque *deque, size_t index) {
+static Node *get_node(const Deque *deque, size_t index) {
   if (index >= deque->size) {
     return NULL;
   }
-  return &deque->houses_array[position(deque, index)];
+  Node *cur = deque->head;
+  for (size_t i = 0; i < index; ++i) {
+    cur = cur->next;
+  }
+  return cur;
+}
+
+House *get_house(const Deque *deque, size_t index) {
+  return &get_node(deque, index)->house;
 }
 
 House *first_house(const Deque *deque) {
-  return get_house(deque, 0);
+  if (!deque->size) {
+    return NULL;
+  }
+  return &(deque->head)->house;
 }
 
 House *last_house(const Deque *deque) {
   if (!deque->size) {
     return NULL;
   }
-  return get_house(deque, deque->size - 1);
-}
-
-House *next_house(const Deque *deque, House *house) {
-  if (!house || house == last_house(deque)) {
-    return NULL;
-  }
-  if (house == &deque->houses_array[deque->capacity - 1]) {
-    return deque->houses_array;
-  }
-  return house + 1;
-}
-
-House *previous_house(const Deque *deque, House *house) {
-  if (!house || house == first_house(deque)) {
-    return NULL;
-  }
-  if (house == deque->houses_array) {
-    return &deque->houses_array[deque->capacity - 1];
-  }
-  return house - 1;
-}
-
-static bool make_place(Deque *deque) {
-  if (deque->size < deque->capacity) {
-    return true;
-  }
-  if (deque->capacity > SIZE_MAX / sizeof(House) / GROWTH_FACTOR) {
-    return false;
-  }
-  size_t capacity = START_CAPACITY;
-  if (deque->capacity) {
-    capacity = deque->capacity * GROWTH_FACTOR;
-  }
-  House *array = malloc(capacity * sizeof(House));
-  if (!array) {
-    return false;
-  }
-  for (size_t i = 0; i < deque->size; ++i) {
-    array[i] = deque->houses_array[position(deque, i)];
-  }
-  free(deque->houses_array);
-  deque->houses_array = array;
-  deque->capacity = capacity;
-  deque->start = 0;
-  return true;
+  return &(deque->tail)->house;
 }
 
 bool push_back(Deque *deque, House house) {
-  if (!make_place(deque)) {
-    return false;
-  }
-  deque->houses_array[position(deque, deque->size)] = house;
-  ++deque->size;
-  return true;
+    Node *house_n = malloc(sizeof(Node));
+    if (!house_n) return false;
+
+    house_n->house = house;
+    house_n->next = NULL;
+    house_n->prev = deque->tail;
+
+    if (deque->tail == NULL) {
+        deque->head = house_n;
+    } else {
+        deque->tail->next = house_n;
+    }
+    deque->tail = house_n;
+    ++deque->size;
+    return true;
 }
 
 bool push_front(Deque *deque, House house) {
-  if (!make_place(deque)) {
-    return false;
-  }
-  if (!deque->start) {
-    deque->start = deque->capacity;
-  }
-  --deque->start;
-  ++deque->size;
-  deque->houses_array[deque->start] = house;
-  return true;
+    Node *house_n = malloc(sizeof(Node));
+    if (!house_n) return false;
+
+    house_n->house = house;
+    house_n->prev = NULL;
+    house_n->next = deque->head;
+
+    if (deque->head == NULL) {
+        deque->tail = house_n;
+    } else {
+        deque->head->prev = house_n;
+    }
+    deque->head = house_n;
+    ++deque->size;
+    return true;
 }
 
 bool pop_front(Deque *deque) {
-  if (!deque->size) {
-    return false;
-  }
-  deque->start = position(deque, 1);
-  --deque->size;
-  return true;
+    if (!deque->size) {
+        return false;
+    }
+    Node *cur = deque->head;
+    deque->head = cur->next;
+    if (deque->head != NULL) {
+        deque->head->prev = NULL;
+    } else {
+        deque->tail = NULL;
+    }
+    free(cur);
+    --deque->size;
+    return true;
 }
 
 bool pop_back(Deque *deque) {
-  if (!deque->size) {
-    return false;
-  }
-  --deque->size;
-  return true;
+    if (!deque->size) {
+        return false;
+    }
+    Node *cur = deque->tail;
+    deque->tail = cur->prev;
+
+    if (deque->tail != NULL) {
+        deque->tail->next = NULL;
+    } else {
+        deque->head = NULL;
+    }
+    free(cur);
+    --deque->size;
+    return true;
 }
 
 void swap_houses(House *first, House *second) {
@@ -131,59 +149,64 @@ void swap_houses(House *first, House *second) {
 }
 
 bool insert_house(Deque *deque, size_t index, House house) {
-  if (!index) {
-    return push_front(deque, house);
-  }
-  if (index > deque->size || !push_back(deque, house)) {
+  if (index > deque->size || !push_front(deque, house)) {
     return false;
   }
-  for (size_t i = deque->size - 1; i > index; --i) {
-    deque->houses_array[position(deque, i)] = deque->houses_array[position(deque, i - 1)];
-  }
-  deque->houses_array[position(deque, index)] = house;
+  Node *cur = deque->head;
+  for (size_t i = 0;
+     i < index
+     ; ++i, swap_houses(&cur->house, &cur->next->house), cur = cur->next);
   return true;
 }
 
 bool remove_house(Deque *deque, size_t index) {
-  if (index >= deque->size) {
-    return false;
-  }
-  if (!index) {
-    return pop_front(deque);
-  }
-  for (size_t i = index; i + 1 < deque->size; ++i) {
-    deque->houses_array[position(deque, i)] = deque->houses_array[position(deque, i + 1)];
-  }
-  return pop_back(deque);
+    if (index >= deque->size) {
+        return false;
+    }
+    if (!index) {
+        return pop_front(deque);
+    }
+    Node *cur = get_node(deque, index);
+    cur->prev->next = cur->next;
+    if (cur->next != NULL) {
+        cur->next->prev = cur->prev;
+    } else {
+        deque->tail = cur->prev;
+    }
+    free(cur);
+    --deque->size;
+    return true;
 }
 
 bool array_to_deque(Deque *deque, const House array[], size_t size) {
-  Deque temp;
-  init_deque(&temp);
-  if (!array && size) {
-    return false;
-  }
-  for (size_t i = 0; i < size; ++i) {
-    if (!push_back(&temp, array[i])) {
-      clear_deque(&temp);
-      return false;
+    if (!array && size) return false;
+    clear_deque(deque);
+    for (size_t i = 0; i < size; ++i) {
+        if (!push_back(deque, array[i])) return false;
     }
-  }
-  clear_deque(deque);
-  *deque = temp;
-  return true;
+    return true;
 }
 
 House *deque_to_array(const Deque *deque) {
-  if (!deque->size) {
-    return NULL;
-  }
-  House *array = malloc(deque->size * sizeof(House));
-  if (!array) {
-    return NULL;
-  }
-  for (size_t i = 0; i < deque->size; ++i) {
-    array[i] = *get_house(deque, i);
-  }
-  return array;
+    if (!deque->size) return NULL;
+    House *array = malloc(deque->size * sizeof(House));
+    if (!array) return NULL;
+    for (size_t i = 0; i < deque->size; ++i) {
+        array[i] = *get_house(deque, i);
+    }
+    return array;
+}
+
+House *next_house(const Deque *deque, const House *house) {
+    Node *cur = deque->head;
+    while (cur && &cur->house != house) cur = cur->next;
+    if (!cur || !cur->next) return NULL;
+    return &cur->next->house;
+}
+
+House *previous_house(const Deque *deque, const House *house) {
+    Node *cur = deque->head;
+    while (cur && &cur->house != house) cur = cur->next;
+    if (!cur || !cur->prev) return NULL;
+    return &cur->prev->house;
 }
