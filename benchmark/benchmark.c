@@ -7,7 +7,7 @@
 #define MAX_SIZE 3000
 #define STEP 250
 #define REPEATS 12
-#define SEED 13
+#define SEED 6767
 #define MILLISECONDS 1000.0
 #define NANOSECONDS 1000000000.0
 #define RESULTS_FILE "benchmark/results.csv"

@@ -36,7 +36,7 @@ with (folder / "summary.csv").open("w", newline="") as file:
             else:
                 factors.append(n * math.log2(n))
 
-        # Для t = a*f(n) подбираем a методом наименьших квадратов.
+        # Для t = a*f(n) подбираем a методом наименьших квадратов. - коэф аппроксимации вроде
         a = sum(x * y for x, y in zip(factors, means)) / sum(x*x for x in factors)
         fitted = [a * x for x in factors]
         differences = []
