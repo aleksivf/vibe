@@ -2,42 +2,62 @@
 #include <stddef.h>
 
 void gnome_sort(Deque *deque, Comparator compare) {
-    size_t size = get_size(deque);
-    if (size < 2) return;
-    size_t i = 1;
-    while (i < size) {
-        House *left = get_house(deque, i - 1);
-        House *right = get_house(deque, i);
-        if (compare(left, right) > 0) {
-            swap_houses(left, right);
-            if (i > 1) --i;
-        } else {
-            ++i;
+    Node *current = next_node(first_node(deque));
+    while (current) {
+        Node *right = current;
+        Node *left = previous_node(right);
+        while (left && compare(node_house(left), node_house(right)) > 0) {
+            swap_houses(node_house(left), node_house(right));
+            right = left;
+            left = previous_node(right);
         }
+        current = next_node(current);
     }
 }
 
-static void quick_sort_part(Deque *deque, ptrdiff_t left, ptrdiff_t right, Comparator compare) {
-    if (left >= right) return;
-    ptrdiff_t i = left;
-    ptrdiff_t j = right;
-    ptrdiff_t middle = left + (right - left) / 2;
-    House pivot = *get_house(deque, middle);
-    while (i <= j) {
-        while (compare(get_house(deque, i), &pivot) < 0) ++i;
-        while (compare(get_house(deque, j), &pivot) > 0) --j;
-        if (i <= j) {
-            swap_houses(get_house(deque, i), get_house(deque, j));
-            ++i;
-            --j;
+static void quick_sort_part(Node *first, Node *last, ptrdiff_t size, Comparator compare) {
+    while (size > 1) {
+        Node *middle = first;
+        for (ptrdiff_t k = 0; k < (size - 1) / 2; ++k) {
+            middle = next_node(middle);
+        }
+        House pivot = *node_house(middle);
+
+        Node *left = first;
+        Node *right = last;
+        ptrdiff_t i = 0;
+        ptrdiff_t j = size - 1;
+        while (i <= j) {
+            while (compare(node_house(left), &pivot) < 0) {
+                left = next_node(left);
+                ++i;
+            }
+            while (compare(node_house(right), &pivot) > 0) {
+                right = previous_node(right);
+                --j;
+            }
+            if (i <= j) {
+                swap_houses(node_house(left), node_house(right));
+                left = next_node(left);
+                right = previous_node(right);
+                ++i;
+                --j;
+            }
+        }
+
+        // Рекурсивно сортируем меньшую часть, большую обрабатываем в цикле.
+        if (j + 1 < size - i) {
+            quick_sort_part(first, right, j + 1, compare);
+            first = left;
+            size -= i;
+        } else {
+            quick_sort_part(left, last, size - i, compare);
+            last = right;
+            size = j + 1;
         }
     }
-    quick_sort_part(deque, left, j, compare);
-    quick_sort_part(deque, i, right, compare);
 }
 
 void quick_sort(Deque *deque, Comparator compare) {
-    ptrdiff_t size = (ptrdiff_t)get_size(deque);
-    if (size < 2) return;
-    quick_sort_part(deque, 0, size - 1, compare);
+    quick_sort_part(first_node(deque), last_node(deque), (ptrdiff_t)get_size(deque), compare);
 }

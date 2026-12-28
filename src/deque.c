@@ -2,11 +2,11 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-typedef struct Node {
+struct Node {
   struct Node *prev;
   struct Node *next;
   House house;
-} Node;
+};
 
 typedef struct Deque {
   Node *head;
@@ -55,22 +55,36 @@ static Node *get_node(const Deque *deque, size_t index) {
   return cur;
 }
 
+Node *first_node(const Deque *deque) {
+  return deque->head;
+}
+
+Node *last_node(const Deque *deque) {
+  return deque->tail;
+}
+
+Node *next_node(const Node *node) {
+  return node ? node->next : NULL;
+}
+
+Node *previous_node(const Node *node) {
+  return node ? node->prev : NULL;
+}
+
+House *node_house(Node *node) {
+  return node ? &node->house : NULL;
+}
+
 House *get_house(const Deque *deque, size_t index) {
-  return &get_node(deque, index)->house;
+  return node_house(get_node(deque, index));
 }
 
 House *first_house(const Deque *deque) {
-  if (!deque->size) {
-    return NULL;
-  }
-  return &(deque->head)->house;
+  return node_house(first_node(deque));
 }
 
 House *last_house(const Deque *deque) {
-  if (!deque->size) {
-    return NULL;
-  }
-  return &(deque->tail)->house;
+  return node_house(last_node(deque));
 }
 
 bool push_back(Deque *deque, House house) {
@@ -195,18 +209,4 @@ House *deque_to_array(const Deque *deque) {
         array[i] = *get_house(deque, i);
     }
     return array;
-}
-
-House *next_house(const Deque *deque, const House *house) {
-    Node *cur = deque->head;
-    while (cur && &cur->house != house) cur = cur->next;
-    if (!cur || !cur->next) return NULL;
-    return &cur->next->house;
-}
-
-House *previous_house(const Deque *deque, const House *house) {
-    Node *cur = deque->head;
-    while (cur && &cur->house != house) cur = cur->next;
-    if (!cur || !cur->prev) return NULL;
-    return &cur->prev->house;
 }
