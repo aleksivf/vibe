@@ -22,7 +22,6 @@ static void quick_sort_part(Node *first, Node *last, ptrdiff_t size, Comparator 
             middle = next_node(middle);
         }
         House pivot = *node_house(middle);
-
         Node *left = first;
         Node *right = last;
         ptrdiff_t i = 0;
@@ -44,8 +43,6 @@ static void quick_sort_part(Node *first, Node *last, ptrdiff_t size, Comparator 
                 --j;
             }
         }
-
-        // Рекурсивно сортируем меньшую часть, большую обрабатываем в цикле.
         if (j + 1 < size - i) {
             quick_sort_part(first, right, j + 1, compare);
             first = left;
@@ -57,7 +54,6 @@ static void quick_sort_part(Node *first, Node *last, ptrdiff_t size, Comparator 
         }
     }
 }
-
 void quick_sort(Deque *deque, Comparator compare) {
     quick_sort_part(first_node(deque), last_node(deque), (ptrdiff_t)get_size(deque), compare);
 }
